@@ -1,6 +1,21 @@
 # ArUco Marker Precision Docking System
 
-A ROS 2 fiducial-marker tracking node (`aruco_docking_node`) that performs precision navigation toward an ArUco marker (Dictionary `DICT_4X4_50`). It acts as a visual docking system for autonomous alignment with charging stations or drop-off points.
+A ROS 2 fiducial-marker tracking package (`aruco_docking_pkg`) that performs precision navigation toward an ArUco marker (Dictionary `DICT_4X4_50`). It acts as a visual docking system for autonomous alignment with charging stations or drop-off points.
+
+## Package Layout
+
+```
+aruco_docking_pkg/
+├── package.xml                      # ROS 2 package manifest
+├── setup.py                         # ament_python build config + entry point
+├── setup.cfg
+├── resource/aruco_docking_pkg
+├── launch/
+│   └── aruco_docking.launch.py      # launch file for the node
+└── aruco_docking_pkg/
+    ├── __init__.py
+    └── aruco_docking_node.py        # ArucoDockingNode implementation
+```
 
 ## Hardware & Interface Specifications
 
@@ -35,13 +50,26 @@ A ROS 2 fiducial-marker tracking node (`aruco_docking_node`) that performs preci
 ## Installation
 
 ```bash
+# dependencies
 pip install rclpy cv-bridge opencv-python numpy
+```
+
+## Build
+
+```bash
+cd aruco_docking_pkg
+colcon build
+source install/setup.bash
 ```
 
 ## Usage
 
 ```bash
-python aruco_docking_node.py
+# run the node directly
+ros2 run aruco_docking_pkg aruco_docking_node
+
+# or via launch file
+ros2 launch aruco_docking_pkg aruco_docking.launch.py
 ```
 
 The node displays a live feed in the `Aruco Docking Feed` window. Press `Ctrl+C` to shut down; the node releases all resources and closes the window cleanly.
