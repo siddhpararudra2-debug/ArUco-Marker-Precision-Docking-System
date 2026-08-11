@@ -16,7 +16,23 @@ class ArucoDockingNode(Node):
 
         self.bridge = CvBridge()
 
-        self.marker_id = 0
+        self.declare_parameter('marker_id', 0)
+        self.declare_parameter('kp', 0.002)
+        self.declare_parameter('perimeter_min', 380.0)
+        self.declare_parameter('perimeter_max', 420.0)
+        self.declare_parameter('approach_speed', 0.1)
+        self.declare_parameter('reverse_speed', 0.05)
+        self.declare_parameter('search_speed', 0.15)
+        self.declare_parameter('publish_rate', 10.0)
+
+        self.marker_id = self.get_parameter('marker_id').value
+        self.kp = self.get_parameter('kp').value
+        self.perimeter_min = self.get_parameter('perimeter_min').value
+        self.perimeter_max = self.get_parameter('perimeter_max').value
+        self.approach_speed = self.get_parameter('approach_speed').value
+        self.reverse_speed = self.get_parameter('reverse_speed').value
+        self.search_speed = self.get_parameter('search_speed').value
+        self.publish_rate = self.get_parameter('publish_rate').value
         self.target_found = False
         self.docked = False
 
@@ -33,7 +49,7 @@ class ArucoDockingNode(Node):
 
         self.cmd_vel_pub = self.create_publisher(Twist, '/cmd_vel', 10)
 
-        self.timer = self.create_timer(0.1, self.publish_velocity)
+        self.timer = self.create_timer(1.0 / self.publish_rate, self.publish_velocity)
 
         self.latest_twist = Twist()
         self.new_command = False
@@ -70,13 +86,13 @@ class ArucoDockingNode(Node):
                 image_width = bgr_image.shape[1]
                 horizontal_error = center_x - image_width / 2.0
 
-                twist.angular.z = 0.002 * horizontal_error
+                twist.angular.z = self.kp * horizontal_error
 
-                if perimeter < 380.0:
-                    twist.linear.x = 0.1
+                if perimeter < self.perimeter_min:
+                    twist.linear.x = self.approach_speed
                     self.docked = False
-                elif perimeter > 420.0:
-                    twist.linear.x = -0.05
+                elif perimeter > self.perimeter_max:
+                    twist.linear.x = -self.reverse_speed
                     self.docked = False
                 elif not self.docked:
                     twist.linear.x = 0.0
@@ -98,7 +114,7 @@ class ArucoDockingNode(Node):
                 break
 
         if not self.target_found:
-            twist.angular.z = 0.15
+            twist.angular.z = self.search_speed
             self.get_logger().info('Marker ID %d lost, searching...' % self.marker_id)
 
         self.latest_twist = twist

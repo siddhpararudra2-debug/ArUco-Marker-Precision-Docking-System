@@ -23,9 +23,28 @@ aruco_docking_pkg/
 |---|---|
 | Subscribed Topic | `/camera/image_raw` (`sensor_msgs/msg/Image`) |
 | Published Topic | `/cmd_vel` (`geometry_msgs/msg/Twist`) |
-| Target Marker | ID `0` (configurable) |
+| Target Marker | ID `0` (configurable via `marker_id` parameter) |
 | Dictionary | `DICT_4X4_50` |
 | Libraries | `rclpy`, `cv_bridge`, `opencv-python` (`cv2.aruco`), `numpy` |
+
+## Configurable Parameters
+
+| Parameter | Default | Description |
+|---|---|---|
+| `marker_id` | `0` | Target ArUco marker ID to track |
+| `kp` | `0.002` | Proportional gain for angular steering |
+| `perimeter_min` | `380.0` | Perimeter below which the robot approaches |
+| `perimeter_max` | `420.0` | Perimeter above which the robot reverses |
+| `approach_speed` | `0.1` | Linear speed when approaching |
+| `reverse_speed` | `0.05` | Linear speed when reversing |
+| `search_speed` | `0.15` | Angular speed when the target is lost |
+| `publish_rate` | `10.0` | `/cmd_vel` publish rate (Hz) |
+
+Parameters can be overridden at runtime:
+
+```bash
+ros2 run aruco_docking_pkg aruco_docking_node --ros-args -p marker_id:=1 -p kp:=0.003
+```
 
 ## Features & Processing Pipeline
 
