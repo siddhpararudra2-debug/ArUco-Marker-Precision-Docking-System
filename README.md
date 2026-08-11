@@ -1,0 +1,47 @@
+# ArUco Marker Precision Docking System
+
+A ROS 2 fiducial-marker tracking node (`aruco_docking_node`) that performs precision navigation toward an ArUco marker (Dictionary `DICT_4X4_50`). It acts as a visual docking system for autonomous alignment with charging stations or drop-off points.
+
+## Hardware & Interface Specifications
+
+| Item | Value |
+|---|---|
+| Subscribed Topic | `/camera/image_raw` (`sensor_msgs/msg/Image`) |
+| Published Topic | `/cmd_vel` (`geometry_msgs/msg/Twist`) |
+| Target Marker | ID `0` (configurable) |
+| Dictionary | `DICT_4X4_50` |
+| Libraries | `rclpy`, `cv_bridge`, `opencv-python` (`cv2.aruco`), `numpy` |
+
+## Features & Processing Pipeline
+
+### Marker Detection
+- Converts the ROS image to grayscale.
+- Uses `cv2.aruco.ArucoDetector` to scan for markers.
+- Filters detected IDs to match the configured target marker ID (default `0`); other markers are ignored.
+
+### Centroid & Scale Estimation
+- Computes the marker center `(x̄, ȳ)` using the mean of the 4 corner points.
+- Measures the marker perimeter via `cv2.arcLength` to estimate proximity without full camera calibration.
+
+### Visual Servoing Control Logic
+- **Alignment:** Computes the horizontal offset `e_x = frame_center_x - x̄` and applies a proportional gain (`k_p = 0.002`) to `twist.angular.z`.
+- **Docking Sequence:**
+  - Perimeter `< 380 px`: approach target (`twist.linear.x = 0.1`)
+  - Perimeter `> 420 px`: reverse slightly (`twist.linear.x = -0.05`)
+  - Perimeter `380–420 px`: lock position (`twist.linear.x = 0.0`), log docking achievement once
+- **Lost-Target Behavior:** rotates at `0.15 rad/s` until the designated marker ID reappears.
+- **Visualization:** highlights the detected marker outline with `cv2.polylines` (green) and draws the target centroid point (red dot).
+
+## Installation
+
+```bash
+pip install rclpy cv-bridge opencv-python numpy
+```
+
+## Usage
+
+```bash
+python aruco_docking_node.py
+```
+
+The node displays a live feed in the `Aruco Docking Feed` window. Press `Ctrl+C` to shut down; the node releases all resources and closes the window cleanly.
